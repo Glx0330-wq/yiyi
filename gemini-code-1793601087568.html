@@ -1,0 +1,1356 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PERSONAL PORTAL — 幻神極光品牌</title>
+  <meta name="description" content="一個簡潔、專業且容易客製化的個人品牌入口網站學生範本。">
+  
+  <!-- 引入 Font Awesome 社群圖示庫 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <style>
+    /* ==========================================================
+       CSS 變數與色系設定 (Aurora Night Theme / 極光之夜色系)
+       ========================================================== */
+    :root {
+      /* 深邃夜空底色 */
+      --bg-main: #060913; 
+      --bg-secondary: #0a0f20;
+      /* 卡片半透明度提高，讓極光能透出來 */
+      --card-bg: rgba(10, 15, 32, 0.6);
+      --card-bg-translucent: rgba(6, 9, 19, 0.75);
+      
+      /* 文字色系：冰白與極光青 */
+      --text-primary: #F8FAFC; 
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      
+      /* 邊框加入微弱的極光色澤 */
+      --border-subtle: rgba(45, 212, 191, 0.2);
+      --border-strong: rgba(52, 211, 153, 0.4);
+      
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      /* 設定圖片為固定背景，並疊加半透明漸層以確保文字可讀性 */
+      background-image: 
+        linear-gradient(to bottom, rgba(6, 9, 19, 0.85), rgba(10, 15, 32, 0.95)),
+        url('55877c98fff0438f9591bcae1a631511.webp');
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+      
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.6;
+      overflow-x: hidden;
+      cursor: none; /* 隱藏原生滑鼠，使用極光螢光游標 */
+    }
+
+    a, button, input, textarea, .social-card, .tab-btn {
+      cursor: none !important;
+    }
+
+    /* ==========================================================
+       自訂極光互動 Canvas
+       ========================================================== */
+    #aurora-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0; /* 最底層極光 */
+      pointer-events: none; 
+      opacity: 0.8; /* 稍微降低極光透明度，避免遮擋背景圖太多 */
+    }
+
+    #space-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1; /* 星星層 */
+      pointer-events: none; 
+    }
+
+    #cursor-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 9999; 
+      pointer-events: none; 
+      mix-blend-mode: screen; 
+    }
+
+    header, main, .modal-overlay {
+      position: relative;
+      z-index: 10;
+    }
+
+    /* ==========================================================
+       頁首 (HEADER)
+       ========================================================== */
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--border-subtle);
+      background-color: var(--card-bg-translucent);
+      backdrop-filter: blur(16px); /* 加強模糊，讓穿越的極光更柔和 */
+      position: sticky;
+      top: 0;
+    }
+
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 1rem 2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1px solid var(--border-strong);
+      background-color: #051024;
+      box-shadow: 0 0 12px rgba(45, 212, 191, 0.4); 
+    }
+
+    .brand-text h1 {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .brand-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .header-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      letter-spacing: 0.05em;
+      font-weight: 500;
+    }
+
+    /* ==========================================================
+       主要版面配置 (MAIN CONTAINER)
+       ========================================================== */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 2.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      main {
+        grid-template-columns: 1fr;
+        padding: 1.5rem 1rem;
+      }
+    }
+
+    /* ==========================================================
+       左側：個人面板 (PROFILE PANEL)
+       ========================================================== */
+    .profile-panel {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      backdrop-filter: blur(12px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), inset 0 0 20px rgba(52, 211, 153, 0.05);
+    }
+
+    .profile-header-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .profile-avatar {
+      width: 88px;
+      height: 88px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(167, 243, 208, 0.3);
+      background-color: #051024;
+      margin-bottom: 0.75rem;
+      box-shadow: 0 0 25px rgba(52, 211, 153, 0.4);
+    }
+
+    .profile-chinese-name {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      /* 極光青綠漸層文字 */
+      background: linear-gradient(90deg, #f8fafc, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .profile-english-name {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    .profile-location {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      margin-top: 0.25rem;
+    }
+
+    .profile-bio {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      border-top: 1px solid var(--border-subtle);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 1rem 0;
+    }
+
+    .profile-email-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .profile-email-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .profile-email-link {
+      font-size: 0.9rem;
+      color: var(--text-primary);
+      text-decoration: none;
+      word-break: break-all;
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .profile-email-link:hover {
+      color: #a7f3d0;
+      text-shadow: 0 0 10px rgba(52, 211, 153, 0.6);
+    }
+
+    .profile-quote {
+      background-color: rgba(52, 211, 153, 0.05);
+      border-left: 2px solid #10b981;
+      padding: 1rem;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-style: italic;
+    }
+
+    .profile-quote cite {
+      display: block;
+      margin-top: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: normal;
+    }
+
+    /* ==========================================================
+       右側：分頁與內容面板 (RIGHT PANEL & TABS)
+       ========================================================== */
+    .right-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .tabs-nav {
+      display: flex;
+      gap: 0.5rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.75rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      font-weight: 500;
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      font-family: var(--font-family);
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background-color: rgba(45, 212, 191, 0.08);
+      text-shadow: 0 0 8px rgba(167, 243, 208, 0.5);
+    }
+
+    .tab-btn.active {
+      color: var(--text-primary);
+      background-color: rgba(16, 185, 129, 0.15); 
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.2);
+    }
+
+    .tab-content {
+      display: none;
+    }
+
+    .tab-content.active {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      animation: fadeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==========================================================
+       社群連結網格 (SOCIAL LINK CARDS)
+       ========================================================== */
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 1rem;
+    }
+
+    .social-card {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 1.25rem;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+      backdrop-filter: blur(8px);
+    }
+
+    .social-card:hover {
+      border-color: rgba(52, 211, 153, 0.6); 
+      background-color: rgba(6, 24, 20, 0.8);
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.5), 0 0 25px rgba(16, 185, 129, 0.25);
+    }
+
+    .social-card:active {
+      transform: translateY(-2px);
+    }
+
+    .social-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .social-card-title {
+      font-size: 1rem;
+      font-weight: 600;
+    }
+
+    .social-card-arrow {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      transition: transform 0.3s ease, color 0.3s ease;
+    }
+
+    .social-card:hover .social-card-arrow {
+      transform: translate(3px, -3px);
+      color: #34d399; 
+    }
+
+    .social-card-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+
+    /* ==========================================================
+       訪客留言板 (GUESTBOOK)
+       ========================================================== */
+    .guestbook-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .guestbook-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .guestbook-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .form-input, .form-textarea {
+      background-color: rgba(2, 6, 19, 0.5);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 0.75rem 1rem;
+      color: var(--text-primary);
+      font-family: var(--font-family);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: #34d399;
+      box-shadow: 0 0 10px rgba(52, 211, 153, 0.3);
+    }
+
+    .form-textarea {
+      resize: vertical;
+      min-height: 90px;
+    }
+
+    .form-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .char-counter {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .submit-btn {
+      /* 極光漸層按鈕 */
+      background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 0.6rem 1.25rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.3s ease;
+      font-family: var(--font-family);
+      box-shadow: 0 4px 15px rgba(13, 148, 136, 0.4);
+    }
+
+    .submit-btn:hover {
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+      filter: brightness(1.15);
+    }
+    .submit-btn:active {
+      transform: scale(0.96);
+    }
+
+    .messages-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      border-top: 1px solid var(--border-subtle);
+      padding-top: 1.5rem;
+    }
+
+    .message-item {
+      background-color: rgba(16, 185, 129, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+    
+    .message-item:hover {
+        background-color: rgba(52, 211, 153, 0.06);
+        transform: translateX(4px);
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .message-author {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .message-date {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .message-body {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      word-break: break-all;
+    }
+
+    .message-delete-btn {
+      background: transparent;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.75rem;
+      align-self: flex-end;
+      padding: 0.2rem 0.4rem;
+      border-radius: 4px;
+      transition: all 0.2s ease;
+    }
+
+    .message-delete-btn:hover {
+      background-color: rgba(148, 163, 184, 0.2);
+      color: #f8fafc;
+    }
+
+    .empty-messages {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 1rem 0;
+    }
+
+    /* ==========================================================
+       關於我 (ABOUT SECTION)
+       ========================================================== */
+    .about-container {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 16px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.75rem;
+      backdrop-filter: blur(8px);
+    }
+
+    .about-section-block {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .about-heading {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .about-text {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      line-height: 1.7;
+    }
+
+    .about-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .about-meta-card {
+      background-color: rgba(16, 185, 129, 0.03);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      transition: transform 0.3s ease, border-color 0.3s ease;
+    }
+    
+    .about-meta-card:hover {
+        transform: translateY(-3px);
+        border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .about-meta-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .about-meta-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    /* ==========================================================
+       LINE 彈跳視窗 (LINE MODAL)
+       ========================================================== */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(2, 6, 19, 0.8);
+      backdrop-filter: blur(8px);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .modal-box {
+      background-color: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 360px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.25rem;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8), 0 0 35px rgba(16, 185, 129, 0.2);
+      transform: translateY(30px) scale(0.95);
+      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    
+    .modal-overlay.open .modal-box {
+        transform: translateY(0) scale(1);
+    }
+
+    .modal-title {
+      font-size: 1.15rem;
+      font-weight: 600;
+    }
+
+    .qr-wrapper {
+      background-color: #FFFFFF;
+      padding: 1rem;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .qr-img {
+      width: 160px;
+      height: 160px;
+      object-fit: contain;
+    }
+
+    .line-id-display {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+      background-color: rgba(2, 6, 19, 0.5);
+      padding: 0.5rem 1rem;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      width: 100%;
+      text-align: center;
+      user-select: all;
+    }
+
+    .modal-btn-group {
+      display: flex;
+      gap: 0.75rem;
+      width: 100%;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 0.65rem;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: var(--font-family);
+      transition: all 0.2s ease;
+    }
+
+    .modal-btn.primary {
+      background: linear-gradient(135deg, #0d9488 0%, #10b981 100%);
+      color: #FFFFFF;
+      border: none;
+    }
+
+    .modal-btn.secondary {
+      background-color: transparent;
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    .modal-btn:hover {
+      filter: brightness(1.15);
+    }
+    
+    .modal-btn:active {
+      transform: scale(0.96);
+    }
+
+    .copy-toast {
+      font-size: 0.75rem;
+      color: #34d399;
+      height: 1rem;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+
+    .copy-toast.show {
+      opacity: 1;
+    }
+    
+    /* ==========================================================
+       新增：社群圖示排版 (Social Icons)
+       ========================================================== */
+    .social-title-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .social-icon {
+      font-size: 1.25rem;
+      color: var(--text-primary);
+      transition: color 0.3s ease, transform 0.3s ease;
+    }
+
+    /* 滑鼠懸停時圖示變為極光綠並微幅放大 */
+    .social-card:hover .social-icon {
+      color: #34d399; 
+      transform: scale(1.1);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ==========================================================
+     極光背景與星塵畫布
+     ========================================================== -->
+  <canvas id="aurora-canvas"></canvas>
+  <canvas id="space-canvas"></canvas>
+  <canvas id="cursor-canvas"></canvas>
+
+  <!-- ==========================================================
+     設定區塊：學生請在此修改個人資料
+     ========================================================== -->
+  <script>
+    const STUDENT_CONFIG = {
+      name: "Moon",
+      chineseName: "陳欣怡",
+      brand: "moon",
+      location: "台灣",
+      email: "glx0330@gmail.com",
+      instagram: "https://www.instagram.com/moon._1114?psln=am4yZXZubzgxeGI4&utm_source=qr",
+      facebook: "https://www.facebook.com/share/1VYZdoGpgV/?mibextid=wwXIfr",
+      threads: "https://www.threads.com/@moon._1114?igshid=NTc4MTIwNjQ2YQ==",
+      lineId: "207819853",
+      logo: "https://cdn.phototourl.com/member/2026-11-02-e4a823ba-60d4-4e96-92ef-1cac89877747.png",
+      lineQrCode: "assets/images/line-qr-placeholder.png",
+      bio: "我是陳欣怡 (Moon)。專注於視覺設計與前端互動，結合東方神話與數位星夜，打造沉浸式的網頁體驗。"
+    };
+  </script>
+  
+  <header>
+    <div class="header-container">
+      <a href="#" class="brand-group">
+        <img id="headerLogoImg" src="" alt="Logo" class="brand-logo">
+        <div class="brand-text">
+          <h1 id="headerChineseName">個人數位名片</h1>
+          <p id="headerBrand">個人品牌入口</p>
+        </div>
+      </a>
+      <div class="header-meta">PERSONAL PORTAL / 幻神極光版</div>
+    </div>
+  </header>
+  
+  <main>
+    <aside class="profile-panel">
+      <div class="profile-header-info">
+        <img id="profileAvatarImg" src="" alt="Profile Avatar" class="profile-avatar">
+        <div id="profileChineseName" class="profile-chinese-name">你的中文姓名</div>
+        <div id="profileEnglishName" class="profile-english-name">Your English Name</div>
+        <div id="profileLocation" class="profile-location">📍 台灣</div>
+      </div>
+      <div id="profileBio" class="profile-bio">
+        請在這裡輸入你的個人簡介、專業背景與品牌理念。
+      </div>
+      <div class="profile-email-box">
+        <span class="profile-email-label">電子郵件</span>
+        <a id="profileEmailLink" href="#" class="profile-email-link">glx0330@gmail.com</a>
+      </div>
+      <blockquote class="profile-quote">
+        「人心中仍須保有混沌，才能誕生一顆會跳舞的星。」
+        <cite>— Nietzsche</cite>
+      </blockquote>
+    </aside>
+    
+    <section class="right-panel">
+      <nav class="tabs-nav">
+        <button class="tab-btn active" onclick="switchTab('social')">社群連結</button>
+        <button class="tab-btn" onclick="switchTab('guestbook')">留言板</button>
+        <button class="tab-btn" onclick="switchTab('about')">關於我</button>
+      </nav>
+      
+      <div id="tab-social" class="tab-content active">
+        <div class="social-grid">
+          <a id="linkInstagram" href="#" target="_blank" class="social-card">
+            <div class="social-card-header">
+              <div class="social-title-group">
+                <i class="fa-brands fa-instagram social-icon"></i>
+                <span class="social-card-title">Instagram</span>
+              </div>
+              <span class="social-card-arrow">↗</span>
+            </div>
+            <span class="social-card-desc">分享生活、攝影與創作內容。</span>
+          </a>
+          
+          <a id="linkFacebook" href="#" target="_blank" class="social-card">
+            <div class="social-card-header">
+              <div class="social-title-group">
+                <i class="fa-brands fa-facebook-f social-icon"></i>
+                <span class="social-card-title">Facebook</span>
+              </div>
+              <span class="social-card-arrow">↗</span>
+            </div>
+            <span class="social-card-desc">文章、近況與社群分享。</span>
+          </a>
+          
+          <a id="linkThreads" href="#" target="_blank" class="social-card">
+            <div class="social-card-header">
+              <div class="social-title-group">
+                <i class="fa-brands fa-threads social-icon"></i>
+                <span class="social-card-title">Threads</span>
+              </div>
+              <span class="social-card-arrow">↗</span>
+            </div>
+            <span class="social-card-desc">日常想法與社群互動。</span>
+          </a>
+          
+          <div class="social-card" onclick="openLineModal()">
+            <div class="social-card-header">
+              <div class="social-title-group">
+                <i class="fa-brands fa-line social-icon"></i>
+                <span class="social-card-title">LINE</span>
+              </div>
+              <span class="social-card-arrow">💬</span>
+            </div>
+            <span class="social-card-desc">透過 LINE 聯絡。</span>
+          </div>
+        </div>
+      </div>
+      
+      <div id="tab-guestbook" class="tab-content">
+        <div class="guestbook-container">
+          <h2 class="guestbook-title">訪客留言板</h2>
+          <form class="guestbook-form" onsubmit="handleGuestbookSubmit(event)">
+            <div class="form-group">
+              <label class="form-label" for="guestName">姓名</label>
+              <input type="text" id="guestName" class="form-input" required placeholder="請輸入您的姓名">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="guestMessage">留言內容</label>
+              <textarea id="guestMessage" class="form-textarea" maxlength="150" required placeholder="請輸入留言內容（最多 150 字）" oninput="updateCharCount()"></textarea>
+              <div class="form-footer">
+                <span id="charCounter" class="char-counter">0 / 150</span>
+                <button type="submit" class="submit-btn">送出留言</button>
+              </div>
+            </div>
+          </form>
+          <div id="messagesList" class="messages-list"></div>
+        </div>
+      </div>
+      
+      <div id="tab-about" class="tab-content">
+        <div class="about-container">
+          <div class="about-section-block">
+            <h2 class="about-heading">個人簡介 & 設計理念</h2>
+            <p class="about-text">
+              我是陳欣怡，專注於視覺概念與前端版面設計。品牌「Moon」致力於將傳統神話元素與現代數位介面（如星空、極光互動特效）結合，創造出兼具美感與沉浸感的網頁體驗。
+            </p>
+          </div>
+          <div class="about-section-block">
+            <h2 class="about-heading">關於個人 Logo 識別</h2>
+            <p class="about-text">
+              Logo 以漢字「月」為核心，外圍環繞優雅的東方神龍。柔和的白金與琉璃藍色調，象徵靜謐星夜與神秘力量，精準傳達了「Moon」與「幻神極光」交織的設計語彙。
+            </p>
+          </div>
+          <div class="about-meta-grid">
+            <div class="about-meta-card">
+              <span class="about-meta-label">設計風格</span>
+              <span class="about-meta-value">極光飛掠 / 幻神星夜</span>
+            </div>
+            <div class="about-meta-card">
+              <span class="about-meta-label">專業領域</span>
+              <span class="about-meta-value">視覺概念 / 前端介面</span>
+            </div>
+            <div class="about-meta-card">
+              <span class="about-meta-label">合作方式</span>
+              <span class="about-meta-value">Email / LINE</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  
+  <div id="lineModal" class="modal-overlay" onclick="closeLineModalOutside(event)">
+    <div class="modal-box">
+      <h3 class="modal-title">加入 LINE 好友</h3>
+      <div class="qr-wrapper">
+        <img id="modalQrImg" src="" alt="LINE QR Code" class="qr-img">
+      </div>
+      <div id="modalLineIdText" class="line-id-display">LINE ID</div>
+      <div id="copyToast" class="copy-toast">已複製</div>
+      <div class="modal-btn-group">
+        <button class="modal-btn primary" onclick="copyLineId()">複製 ID</button>
+        <button class="modal-btn secondary" onclick="closeLineModal()">關閉</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- ==========================================================
+     JavaScript (動態極光、星塵與光暈特效)
+     ========================================================== -->
+  <script>
+    const mouse = { x: null, y: null, targetX: null, targetY: null };
+    
+    // 極光色系 (翠綠、青藍、幻紫)
+    const auroraColors = [
+      '52, 211, 153',  // emerald-400
+      '45, 212, 191',  // teal-400
+      '129, 140, 248'  // indigo-400
+    ];
+
+    // ==========================================================
+    // 底層一：流動的極光波紋 (Aurora Waves)
+    // ==========================================================
+    const auroraCanvas = document.getElementById('aurora-canvas');
+    const auroraCtx = auroraCanvas.getContext('2d');
+    let time = 0;
+
+    // ==========================================================
+    // 底層二：夜空靜態與閃爍星星
+    // ==========================================================
+    const spaceCanvas = document.getElementById('space-canvas');
+    const spaceCtx = spaceCanvas.getContext('2d');
+    let starsArray = [];
+
+    function handleResize() {
+      auroraCanvas.width = window.innerWidth;
+      auroraCanvas.height = window.innerHeight;
+      spaceCanvas.width = window.innerWidth;
+      spaceCanvas.height = window.innerHeight;
+      cursorCanvas.width = window.innerWidth;
+      cursorCanvas.height = window.innerHeight;
+      initStars();
+    }
+    window.addEventListener('resize', handleResize);
+
+    class Star {
+      constructor() {
+        this.x = Math.random() * spaceCanvas.width;
+        this.y = Math.random() * spaceCanvas.height;
+        this.radius = Math.random() * 1.2 + 0.2;
+        this.baseOpacity = Math.random() * 0.5 + 0.1;
+        this.opacity = this.baseOpacity;
+        this.twinkleSpeed = Math.random() * 0.02;
+        this.timeOffset = Math.random() * Math.PI * 2;
+      }
+      update() {
+        // 星星原地閃爍
+        this.opacity = this.baseOpacity + Math.sin(time * this.twinkleSpeed + this.timeOffset) * 0.3;
+        if(this.opacity < 0) this.opacity = 0;
+      }
+      draw() {
+        spaceCtx.beginPath();
+        spaceCtx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+        spaceCtx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+        spaceCtx.fill();
+      }
+    }
+
+    function initStars() {
+      starsArray = [];
+      const num = Math.floor((spaceCanvas.width * spaceCanvas.height) / 5000);
+      for (let i = 0; i < num; i++) starsArray.push(new Star());
+    }
+
+    // ==========================================================
+    // 上層：極光游標與散落星塵
+    // ==========================================================
+    const cursorCanvas = document.getElementById('cursor-canvas');
+    const cursorCtx = cursorCanvas.getContext('2d');
+    let particles = [];
+
+    class Stardust {
+      constructor(x, y, isBurst = false) {
+        this.x = x;
+        this.y = y;
+        this.size = Math.random() * 2.5 + 0.5;
+        if (isBurst) this.size *= 1.5;
+        
+        // 像是被極光風吹拂，稍微往右上飄散
+        this.speedX = (Math.random() - 0.3) * (isBurst ? 5 : 2);
+        this.speedY = (Math.random() - 0.7) * (isBurst ? 5 : 2);
+        
+        this.color = auroraColors[Math.floor(Math.random() * auroraColors.length)];
+        this.alpha = 1; 
+        this.decay = Math.random() * 0.02 + 0.01; 
+      }
+      
+      update() {
+        this.x += this.speedX;
+        this.y += this.speedY;
+        this.alpha -= this.decay;
+        if(this.size > 0.1) this.size -= 0.05; 
+      }
+      
+      draw() {
+        cursorCtx.beginPath();
+        cursorCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+        cursorCtx.fillStyle = `rgba(${this.color}, ${this.alpha})`;
+        cursorCtx.shadowBlur = 8;
+        cursorCtx.shadowColor = `rgba(${this.color}, 1)`;
+        cursorCtx.fill();
+        cursorCtx.shadowBlur = 0;
+      }
+    }
+
+    window.addEventListener('mousemove', (e) => {
+      mouse.targetX = e.clientX;
+      mouse.targetY = e.clientY;
+      if (mouse.x === null) {
+        mouse.x = e.clientX;
+        mouse.y = e.clientY;
+      }
+      // 游標移動灑下極光星塵
+      if (Math.random() > 0.4) {
+        particles.push(new Stardust(e.clientX, e.clientY, false));
+      }
+    });
+
+    window.addEventListener('click', (e) => {
+      // 點擊星爆
+      for (let i = 0; i < 20; i++) {
+        particles.push(new Stardust(e.clientX, e.clientY, true));
+      }
+    });
+
+    window.addEventListener('mouseout', () => {
+      mouse.targetX = null;
+      mouse.targetY = null;
+    });
+
+    // ==========================================================
+    // 動畫渲染循環
+    // ==========================================================
+    function drawAurora() {
+      auroraCtx.clearRect(0, 0, auroraCanvas.width, auroraCanvas.height);
+      
+      // 繪製 3 道極光波紋疊加
+      for(let i = 0; i < 3; i++) {
+        auroraCtx.beginPath();
+        auroraCtx.moveTo(0, auroraCanvas.height);
+        
+        for(let x = 0; x < auroraCanvas.width; x += 50) {
+          // 利用正弦波產生波動，隨時間與 x 座標變化
+          let y = auroraCanvas.height * 0.4 
+                + Math.sin(x * 0.003 + time * (0.001 + i*0.0005)) * 150 
+                + Math.cos(x * 0.005 - time * 0.002) * 100
+                + i * 80; // 錯開波浪高度
+          auroraCtx.lineTo(x, y);
+        }
+        
+        auroraCtx.lineTo(auroraCanvas.width, auroraCanvas.height);
+        auroraCtx.lineTo(0, auroraCanvas.height);
+        
+        // 漸層極光色
+        let grad = auroraCtx.createLinearGradient(0, 0, 0, auroraCanvas.height);
+        if(i === 0) {
+          grad.addColorStop(0, 'rgba(16, 185, 129, 0)');
+          grad.addColorStop(0.5, 'rgba(16, 185, 129, 0.15)'); // 綠
+          grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
+        } else if(i === 1) {
+          grad.addColorStop(0, 'rgba(45, 212, 191, 0)');
+          grad.addColorStop(0.5, 'rgba(45, 212, 191, 0.12)'); // 青
+          grad.addColorStop(1, 'rgba(45, 212, 191, 0)');
+        } else {
+          grad.addColorStop(0, 'rgba(129, 140, 248, 0)');
+          grad.addColorStop(0.5, 'rgba(129, 140, 248, 0.1)'); // 紫
+          grad.addColorStop(1, 'rgba(129, 140, 248, 0)');
+        }
+        
+        auroraCtx.fillStyle = grad;
+        auroraCtx.fill();
+      }
+    }
+
+    function animate() {
+      time += 1;
+
+      // 1. 流動極光
+      drawAurora();
+
+      // 2. 閃爍星空
+      spaceCtx.clearRect(0, 0, spaceCanvas.width, spaceCanvas.height);
+      starsArray.forEach(star => {
+        star.update();
+        star.draw();
+      });
+
+      // 3. 上層光暈與星塵
+      cursorCtx.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
+      
+      if (mouse.targetX !== null) {
+        mouse.x += (mouse.targetX - mouse.x) * 0.15;
+        mouse.y += (mouse.targetY - mouse.y) * 0.15;
+      }
+
+      particles = particles.filter(p => {
+        p.update();
+        p.draw();
+        return p.alpha > 0;
+      });
+
+      // 繪製極光游標光暈
+      if (mouse.x !== null) {
+        const pulse = Math.sin(time * 0.05) * 4; 
+
+        cursorCtx.globalCompositeOperation = "lighter";
+
+        // 極光綠至青色的漸變光暈
+        let grad = cursorCtx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, 30 + pulse);
+        grad.addColorStop(0, 'rgba(52, 211, 153, 0.6)'); 
+        grad.addColorStop(0.4, 'rgba(45, 212, 191, 0.3)'); 
+        grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        
+        cursorCtx.beginPath();
+        cursorCtx.arc(mouse.x, mouse.y, 30 + pulse, 0, Math.PI * 2);
+        cursorCtx.fillStyle = grad;
+        cursorCtx.fill();
+
+        // 核心亮光
+        cursorCtx.beginPath();
+        cursorCtx.arc(mouse.x, mouse.y, 2, 0, Math.PI * 2);
+        cursorCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+        cursorCtx.shadowBlur = 10;
+        cursorCtx.shadowColor = '#34d399';
+        cursorCtx.fill();
+
+        cursorCtx.globalCompositeOperation = "source-over";
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // ==========================================================
+    // 基本網頁邏輯
+    // ==========================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      document.title = "PERSONAL PORTAL — 幻神極光品牌";
+      
+      handleResize();
+      animate();
+
+      document.getElementById('headerLogoImg').src = STUDENT_CONFIG.logo;
+      document.getElementById('profileAvatarImg').src = STUDENT_CONFIG.logo;
+      document.getElementById('headerChineseName').textContent = STUDENT_CONFIG.chineseName;
+      document.getElementById('headerBrand').textContent = STUDENT_CONFIG.brand;
+      document.getElementById('profileChineseName').textContent = STUDENT_CONFIG.chineseName;
+      document.getElementById('profileEnglishName').textContent = STUDENT_CONFIG.name;
+      document.getElementById('profileLocation').textContent = "📍 " + STUDENT_CONFIG.location;
+      document.getElementById('profileBio').textContent = STUDENT_CONFIG.bio;
+      
+      const emailLink = document.getElementById('profileEmailLink');
+      emailLink.textContent = STUDENT_CONFIG.email;
+      emailLink.href = "mailto:" + STUDENT_CONFIG.email;
+
+      document.getElementById('linkInstagram').href = STUDENT_CONFIG.instagram;
+      document.getElementById('linkFacebook').href = STUDENT_CONFIG.facebook;
+      document.getElementById('linkThreads').href = STUDENT_CONFIG.threads;
+
+      document.getElementById('modalQrImg').src = STUDENT_CONFIG.lineQrCode;
+      document.getElementById('modalLineIdText').textContent = STUDENT_CONFIG.lineId;
+
+      loadGuestbook();
+    });
+
+    function switchTab(tabKey) {
+      const buttons = document.querySelectorAll('.tab-btn');
+      buttons.forEach(btn => btn.classList.remove('active'));
+      const contents = document.querySelectorAll('.tab-content');
+      contents.forEach(content => content.classList.remove('active'));
+
+      if (tabKey === 'social') {
+        buttons[0].classList.add('active');
+        document.getElementById('tab-social').classList.add('active');
+      } else if (tabKey === 'guestbook') {
+        buttons[1].classList.add('active');
+        document.getElementById('tab-guestbook').classList.add('active');
+      } else if (tabKey === 'about') {
+        buttons[2].classList.add('active');
+        document.getElementById('tab-about').classList.add('active');
+      }
+    }
+
+    function openLineModal() { document.getElementById('lineModal').classList.add('open'); }
+    function closeLineModal() { 
+      document.getElementById('lineModal').classList.remove('open'); 
+      document.getElementById('copyToast').classList.remove('show');
+    }
+    function closeLineModalOutside(event) { if (event.target === document.getElementById('lineModal')) closeLineModal(); }
+
+    function copyLineId() {
+      navigator.clipboard.writeText(STUDENT_CONFIG.lineId).then(() => {
+        const toast = document.getElementById('copyToast');
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2000);
+      });
+    }
+
+    function updateCharCount() {
+      const textarea = document.getElementById('guestMessage');
+      const counter = document.getElementById('charCounter');
+      counter.textContent = textarea.value.length + " / 150";
+    }
+
+    function loadGuestbook() {
+      const listContainer = document.getElementById('messagesList');
+      let messages = [];
+      try {
+        const stored = localStorage.getItem('student_portal_guestbook');
+        if (stored) messages = JSON.parse(stored);
+      } catch (e) {}
+
+      if (messages.length === 0) {
+        listContainer.innerHTML = '<div class="empty-messages">目前還沒有留言。</div>';
+        return;
+      }
+
+      listContainer.innerHTML = '';
+      messages.forEach((msg, index) => {
+        const item = document.createElement('div');
+        item.className = 'message-item';
+        item.innerHTML = `
+          <div class="message-header">
+            <span class="message-author">${escapeHtml(msg.name)}</span>
+            <span class="message-date">${escapeHtml(msg.date)}</span>
+          </div>
+          <div class="message-body">${escapeHtml(msg.message)}</div>
+          <button class="message-delete-btn" onclick="deleteMessage(${index})">刪除</button>
+        `;
+        listContainer.appendChild(item);
+      });
+    }
+
+    function handleGuestbookSubmit(event) {
+      event.preventDefault();
+      const nameInput = document.getElementById('guestName');
+      const messageInput = document.getElementById('guestMessage');
+      const name = nameInput.value.trim();
+      const message = messageInput.value.trim();
+
+      if (!name || !message) return;
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+
+      let messages = [];
+      try {
+        const stored = localStorage.getItem('student_portal_guestbook');
+        if (stored) messages = JSON.parse(stored);
+      } catch (e) {}
+
+      messages.unshift({ name, message, date: dateStr });
+      try { localStorage.setItem('student_portal_guestbook', JSON.stringify(messages)); } catch (e) {}
+
+      nameInput.value = '';
+      messageInput.value = '';
+      updateCharCount();
+      loadGuestbook();
+    }
+
+    function deleteMessage(index) {
+      let messages = [];
+      try {
+        const stored = localStorage.getItem('student_portal_guestbook');
+        if (stored) messages = JSON.parse(stored);
+      } catch (e) { return; }
+
+      messages.splice(index, 1);
+      try { localStorage.setItem('student_portal_guestbook', JSON.stringify(messages)); } catch (e) {}
+      loadGuestbook();
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>'"]/g, 
+        tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag] || tag)
+      );
+    }
+  </script>
+</body>
+</html>
